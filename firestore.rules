@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidBankAccount(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.bankName is string && data.bankName.size() >= 1 && data.bankName.size() <= 60 &&
+             data.maskedAccount is string && data.maskedAccount.size() >= 4 && data.maskedAccount.size() <= 24 &&
+             data.upiId is string && data.upiId.size() >= 3 && data.upiId.size() <= 100 &&
+             data.holderName is string && data.holderName.size() >= 1 && data.holderName.size() <= 80 &&
+             (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 20)) &&
+             data.balancePaise is int && data.balancePaise >= 0 && data.balancePaise <= 10000000000 &&
+             data.upiPin is string && data.upiPin.size() >= 4 && data.upiPin.size() <= 6 && data.upiPin.matches('^[0-9]{4,6}$') &&
+             data.primary is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTransaction(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 80 &&
+             data.recipientBankingName is string && data.recipientBankingName.size() >= 1 && data.recipientBankingName.size() <= 80 &&
+             data.recipientUpiId is string && data.recipientUpiId.size() >= 3 && data.recipientUpiId.size() <= 100 &&
+             data.recipientBankName is string && data.recipientBankName.size() >= 1 && data.recipientBankName.size() <= 60 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
+             data.senderBankName is string && data.senderBankName.size() >= 1 && data.senderBankName.size() <= 60 &&
+             data.senderMaskedAccount is string && data.senderMaskedAccount.size() >= 4 && data.senderMaskedAccount.size() <= 24 &&
+             data.amountPaise is int && data.amountPaise > 0 && data.amountPaise <= 10000000000 &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 140)) &&
+             data.utrNumber is string && data.utrNumber.size() >= 12 && data.utrNumber.size() <= 20 && data.utrNumber.matches('^[0-9]{12,20}$') &&
+             data.txType in ['PAYMENT', 'CONTACT', 'BANK_TRANSFER', 'SELF_TRANSFER'] &&
+             data.status in ['SUCCESS'] &&
+             data.direction in ['DEBIT', 'CREDIT'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/accounts/{accountId} {
+      allow get, list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(accountId) &&
+                       incoming().keys().hasAll(['userId', 'bankName', 'maskedAccount', 'upiId', 'holderName', 'balancePaise', 'upiPin', 'primary', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'bankName', 'maskedAccount', 'upiId', 'holderName', 'phoneNumber', 'balancePaise', 'upiPin', 'primary', 'createdAt', 'updatedAt']) &&
+                       isValidBankAccount(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(accountId) &&
+                       isValidBankAccount(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['balancePaise', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['upiPin', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['holderName', 'phoneNumber', 'upiId', 'updatedAt'])
+                       );
+
+      allow delete: if false;
+    }
+
+    match /users/{userId}/transactions/{txId} {
+      allow get, list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(txId) &&
+                       incoming().keys().hasAll(['userId', 'recipientName', 'recipientBankingName', 'recipientUpiId', 'recipientBankName', 'senderName', 'senderBankName', 'senderMaskedAccount', 'amountPaise', 'utrNumber', 'txType', 'status', 'direction', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'recipientName', 'recipientBankingName', 'recipientUpiId', 'recipientBankName', 'senderName', 'senderBankName', 'senderMaskedAccount', 'amountPaise', 'note', 'utrNumber', 'txType', 'status', 'direction', 'createdAt']) &&
+                       isValidTransaction(incoming());
+
+      allow update, delete: if false;
+    }
+  }
+}

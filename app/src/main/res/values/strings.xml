@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Swift Pay</string>
+    <string name="tagline_upi">Monochrome UPI • UI Prototype</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="send_otp">Send 6-Digit OTP</string>
+    <string name="verify_otp">Verify &amp; Link Account</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_scan">Scan QR</string>
+    <string name="nav_history">History</string>
+    <string name="action_scan_qr">Scan QR</string>
+    <string name="action_pay_contacts">To Contact</string>
+    <string name="action_bank_transfer">To Bank</string>
+    <string name="action_self_transfer">To Self</string>
+    <string name="action_check_balance">Check Balance</string>
+    <string name="proceed_to_pay">Proceed to Pay</string>
+    <string name="payment_successful">Payment Successful</string>
+    <string name="payment_received">Payment Received</string>
+    <string name="processing_payment">Processing Payment…</string>
+    <string name="share_receipt">Share Card</string>
+    <string name="view_details">View Details</string>
+    <string name="hide_details">Hide Details</string>
+    <string name="done">Done</string>
+    <string name="upload_from_gallery">Upload from Gallery</string>
+    <string name="enter_upi_manually">Enter UPI ID / Mobile</string>
+    <string name="camera_permission_title">Camera Access for QR Scan</string>
+    <string name="camera_permission_rationale">Allow camera access to scan any UPI QR code instantly, upload a QR image from gallery, or open My QR.</string>
+    <string name="grant_camera_permission">Enable Camera</string>
+    <string name="demo_watermark_badge">Simulated / Prototype • UI Prototype</string>
+    <string name="pay_again">Pay again</string>
+</resources>

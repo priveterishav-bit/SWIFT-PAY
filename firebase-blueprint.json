@@ -1,0 +1,56 @@
+{
+  "entities": {
+    "BankAccount": {
+      "title": "BankAccount",
+      "description": "User's virtual linked bank account initialized at ₹1,00,000 (10,000,000 paise).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the account owner" },
+        "bankName": { "type": "string", "description": "Name of the linked bank" },
+        "maskedAccount": { "type": "string", "description": "Masked account number e.g. •••• 4821" },
+        "upiId": { "type": "string", "description": "Virtual Payment Address e.g. name@okhdfcbank" },
+        "holderName": { "type": "string", "description": "Account holder display name" },
+        "phoneNumber": { "type": "string", "description": "Optional linked 10-digit mobile number" },
+        "balancePaise": { "type": "integer", "description": "Live balance in paise (₹1 = 100 paise)" },
+        "upiPin": { "type": "string", "description": "4-to-6 digit UPI PIN for demo verification" },
+        "primary": { "type": "boolean", "description": "Whether this is the primary debit account" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["userId", "bankName", "maskedAccount", "upiId", "holderName", "balancePaise", "upiPin", "primary", "createdAt", "updatedAt"]
+    },
+    "UpiTransaction": {
+      "title": "UpiTransaction",
+      "description": "Immutable completed UPI transaction record with UTR reference.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the sender" },
+        "recipientName": { "type": "string", "description": "Display name of the payee" },
+        "recipientBankingName": { "type": "string", "description": "Verified banking name of the payee" },
+        "recipientUpiId": { "type": "string", "description": "Payee UPI ID or bank handle" },
+        "recipientBankName": { "type": "string", "description": "Payee bank name" },
+        "senderName": { "type": "string", "description": "Sender account holder name" },
+        "senderBankName": { "type": "string", "description": "Debited sender bank name" },
+        "senderMaskedAccount": { "type": "string", "description": "Debited masked account number" },
+        "amountPaise": { "type": "integer", "description": "Transaction amount in paise" },
+        "note": { "type": "string", "description": "Optional payment remark" },
+        "utrNumber": { "type": "string", "description": "12-digit UPI Reference ID / UTR" },
+        "txType": { "type": "string", "enum": ["PAYMENT", "CONTACT", "BANK_TRANSFER", "SELF_TRANSFER"] },
+        "status": { "type": "string", "enum": ["SUCCESS"] },
+        "direction": { "type": "string", "enum": ["DEBIT", "CREDIT"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["userId", "recipientName", "recipientBankingName", "recipientUpiId", "recipientBankName", "senderName", "senderBankName", "senderMaskedAccount", "amountPaise", "utrNumber", "txType", "status", "direction", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/BankAccount" },
+      "description": "User's linked virtual bank accounts (primary and secondary for self-transfer)"
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/UpiTransaction" },
+      "description": "User's chronological immutable UPI transaction ledger"
+    }
+  }
+}
