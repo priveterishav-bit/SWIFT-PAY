@@ -143,10 +143,12 @@ dependencies {
   // "ksp"(libs.moshi.kotlin.codegen)
 }
 
-tasks.register<Sync>("exportGoldpayApk") {
+tasks.register<Sync>("exportXausdPayApk") {
   dependsOn("assembleDebug")
+  val apkFileName = "XAUSD.PAY.apk"
+  inputs.property("apkFileName", apkFileName)
   from(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
   into(rootProject.layout.projectDirectory.dir("apk"))
-  rename { "Goldpay.apk" }
+  rename { apkFileName }
 }
 
